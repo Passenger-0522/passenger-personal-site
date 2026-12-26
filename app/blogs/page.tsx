@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageContext";
 import { articles, Article } from "@/lib/content";
@@ -10,6 +10,13 @@ export default function BlogsPage() {
   const { lang, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+
+  function clearFilters() {
+    setSearchQuery("");
+    setSelectedCategory("all");
+    searchInput.current?.focus();
+  }
 
   const categories = [
     { key: "all", zh: "全部", en: "All" },
@@ -67,6 +74,7 @@ export default function BlogsPage() {
           <div className="relative w-full md:w-64">
             <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
+              ref={searchInput}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -112,8 +120,17 @@ export default function BlogsPage() {
               </Link>
             ))
           ) : (
-            <div className="text-center py-16 text-muted font-sans">
-              {t("未找到符合条件的手记", "No articles found.")}
+            <div className="pb-16 text-muted font-sans max-sm:-mt-4 max-sm:text-sm sm:pt-16 sm:text-center">
+              <p className="mb-3">
+                {t("未找到符合条件的手记", "No articles found.")}
+              </p>
+              <button
+                type="button"
+                className="btn ghost sm scroll-mb-24"
+                onClick={clearFilters}
+              >
+                {t("清除筛选", "Clear filters")}
+              </button>
             </div>
           )}
         </div>
